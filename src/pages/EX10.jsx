@@ -1,0 +1,139 @@
+import { useForm } from "react-hook-form";
+import { regexEmail } from "../utils/Regex";
+import { inserirCadastro, listarCadastros } from "../services/cadastros";
+import { useEffect, useState } from "react";
+import FormInputHook from "../components/FormInputHook/FormInputHook";
+import CardCadastro from "../components/CardCadastro/CardCadastro";
+import styles from "../css/EX7.module.css";
+
+export default function EX10() {
+  const [cadastros, setCadastros] = useState([]);
+  const [carregando, setCarregando] = useState(true);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitSuccessful },
+    reset,
+  } = useForm({
+    mode: "onBlur",
+    defaultValues: {
+      nome: "",
+      email: "",
+      telefone: "",
+    },
+  });
+
+  const maskPhone = (value) => {
+    if (!value) return "";
+
+    let formattedValue = value.replace(/\D/g, "");
+    formattedValue = formattedValue.replace(/^(\d{2})(\d)/g, "($1) $2");
+    formattedValue = formattedValue.replace(/(\d)(\d{4})$/, "$1-$2");
+
+    return formattedValue;
+  };
+
+  async function onSubmit(dados) {
+    const novoId = await inserirCadastro(dados);
+    setCadastros((prevState) => [{ ...dados, id: novoId }, ...prevState]);
+  }
+
+  useEffect(() => {
+    if (isSubmitSuccessful) {
+      reset();
+    }
+  }, [isSubmitSuccessful, reset]);
+
+  useEffect(() => {
+    async function carregarDados() {
+      const dados = await listarCadastros();
+      setCadastros(dados);
+      setCarregando(false);
+    }
+
+    carregarDados();
+  }, []);
+
+  return (
+    <div className={styles.container}>
+      <h2>Exercício 10: Cadastro</h2>
+      <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
+        <div className={styles.inputContainer}>
+          <FormInputHook
+            label="Nome"
+            id="nome"
+            placeholder="Digite seu nome"
+            register={register("nome", {
+              required: "O nome é obrigatório.",
+              maxLength: {
+                value: 50,
+                message: "O nome deve ter, no máximo, 50 caracteres.",
+              },
+            })}
+          />
+          {errors.nome?.message && (
+            <p className={styles.erros}>{errors.nome?.message}</p>
+          )}
+        </div>
+        <div className={styles.inputContainer}>
+          <FormInputHook
+            label="Email"
+            id="email"
+            placeholder="Digite seu email"
+            type="email"
+            register={register("email", {
+              required: "O e-mail é obrigatório.",
+              maxLength: {
+                value: 50,
+                message: "O e-mail deve ter, no máximo, 50 caracteres.",
+              },
+              pattern: {
+                value: regexEmail,
+                message: "O campo e-mail é inválido.",
+              },
+            })}
+          />
+          {errors.email?.message && (
+            <p className={styles.erros}>{errors.email?.message}</p>
+          )}
+        </div>
+        <div className={styles.inputContainer}>
+          <FormInputHook
+            label="Telefone"
+            id="telefone"
+            placeholder="Digite seu telefone"
+            type="tel"
+            register={register("telefone", {
+              required: "O telefone é obrigatório.",
+              maxLength: {
+                value: 15,
+                message: "O telefone deve ter, no máximo, 50 caracteres.",
+              },
+              minLength: {
+                value: 14,
+                message: "O número de telefone está incompleto.",
+              },
+              onChange: (e) => {
+                e.target.value = maskPhone(e.target.value);
+              },
+            })}
+          />
+          {errors.telefone?.message && (
+            <p className={styles.erros}>{errors.telefone?.message}</p>
+          )}
+        </div>
+        <input type="submit" value="Cadastrar" className={styles.btn} />
+      </form>
+
+      {carregando ? (
+        <p>Carregando...</p>
+      ) : cadastros.length > 0 ? (
+        cadastros.map((item, index) => (
+          <CardCadastro key={index} nome={item.nome} telefone={item.telefone} />
+        ))
+      ) : (
+        <p>Nenhum cadastro encontrado.</p>
+      )}
+    </div>
+  );
+}

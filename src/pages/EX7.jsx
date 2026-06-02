@@ -1,0 +1,96 @@
+import { useForm } from "react-hook-form";
+import FormInputHook from "../components/FormInputHook/FormInputHook";
+import styles from "../css/EX7.module.css";
+
+export default function EX7() {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    reset,
+  } = useForm({ mode: "onBlur" });
+
+  const maskPhone = (value) => {
+    if (!value) return "";
+
+    let formattedValue = value.replace(/\D/g, "");
+    formattedValue = formattedValue.replace(/^(\d{2})(\d)/g, "($1) $2");
+    formattedValue = formattedValue.replace(/(\d)(\d{4})$/, "$1-$2");
+
+    return formattedValue;
+  };
+
+  function onSubmit(dados) {
+    console.log(JSON.stringify(dados));
+    reset();
+  }
+
+  return (
+    <div className={styles.container}>
+      <h2>Exercício 7: Cadastro</h2>
+      <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
+        <div className={styles.inputContainer}>
+          <FormInputHook
+            label="Nome"
+            id="nome"
+            placeholder="Digite seu nome"
+            register={register("nome", {
+              required: "O nome é obrigatório.",
+              maxLength: {
+                value: 50,
+                message: "O nome deve ter, no máximo, 50 caracteres.",
+              },
+            })}
+          />
+          {errors.nome?.message && (
+            <p className={styles.erros}>{errors.nome?.message}</p>
+          )}
+        </div>
+        <div className={styles.inputContainer}>
+          <FormInputHook
+            label="Email"
+            id="email"
+            placeholder="Digite seu email"
+            type="email"
+            register={register("email", {
+              required: "O e-mail é obrigatório.",
+              maxLength: {
+                value: 50,
+                message: "O e-mail deve ter, no máximo, 50 caracteres.",
+              },
+            })}
+          />
+          {errors.email?.message && (
+            <p className={styles.erros}>{errors.email?.message}</p>
+          )}
+        </div>
+        <div className={styles.inputContainer}>
+          <FormInputHook
+            label="Telefone"
+            id="telefone"
+            placeholder="Digite seu telefone"
+            type="tel"
+            register={register("telefone", {
+              required: "O telefone é obrigatório.",
+              maxLength: {
+                value: 15,
+                message: "O telefone deve ter, no máximo, 50 caracteres.",
+              },
+              minLength: {
+                value: 14,
+                message: "O número de telefone está incompleto.",
+              },
+              onChange: (e) => {
+                e.target.value = maskPhone(e.target.value);
+              },
+            })}
+          />
+          {errors.telefone?.message && (
+            <p className={styles.erros}>{errors.telefone?.message}</p>
+          )}
+        </div>
+        <input type="submit" value="Cadastrar" className={styles.btn} />
+      </form>
+    </div>
+  );
+}

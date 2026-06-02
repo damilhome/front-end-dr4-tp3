@@ -1,0 +1,64 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  align-items: center;
+  width: 60rem;
+  padding: 4rem;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  width: 100%;
+  padding: 2rem;
+  background-color: var(--bg-container);
+  border-radius: 1rem;
+}
+
+.inputContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.erros {
+  color: red;
+  font-weight: bold;
+  font-size: 1.4rem;
+  padding-left: 0.5rem;
+}
+
+.btnContainer {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.btn,
+.btn2 {
+  padding: 1rem;
+  border-radius: 1rem;
+  border: none;
+  outline: none;
+  background-color: var(--btn-primary);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.btn:hover,
+.btn2:hover {
+  cursor: pointer;
+  background-color: var(--btn-hover);
+}
+
+.btn2 {
+  width: 100%;
+}
+
+.excluir {
+  background-color: red;
+}
+.excluir:hover {
+  background-color: rgb(221, 0, 0);
+}
